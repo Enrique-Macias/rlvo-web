@@ -16,7 +16,7 @@ export function createOgStagingWorker(fixtures: unknown = manifest, now: () => n
   const projectRef = stagingSessionProject(fixtures);
   const worker = createStagingWorker({ ...createStagingPolicy(compiledPin),
     readOgConfig: (env, preview, request) => stagingOgConfig(env, preview, request, permitted, projectRef),
-  });
+  }, false);
   return {
     fetch(request: Request, env: Env): Promise<Response> {
       if (isOgAttempt(new URL(request.url).pathname) && !permitted(request))

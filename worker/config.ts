@@ -9,6 +9,9 @@ export interface Env {
   SHARE_OG_KEY_CURRENT?: string;
   ASSETS: { fetch(request: Request): Promise<Response> };
   SHARE_LINKS_ENABLED?: string;
+  SHARE_LINKS_IOS_APP_IDS?: string;
+  SHARE_LINKS_ANDROID_PACKAGE?: string;
+  SHARE_LINKS_ANDROID_SHA256?: string;
   SHARE_LINKS_ENV?: string;
   SHARE_LINKS_PUBLIC_ORIGIN?: string;
   SHARE_PREVIEW_URL?: string;

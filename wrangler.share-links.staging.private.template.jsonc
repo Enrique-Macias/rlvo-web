@@ -18,6 +18,10 @@
     "SHARE_LINKS_ENABLED": "true",
     "SHARE_LINKS_ENV": "staging",
     "SHARE_LINKS_PUBLIC_ORIGIN": "https://rlvo-share-links-staging.enriquemaciaslpz.workers.dev",
-    "SHARE_PREVIEW_URL": "__PINNED_STAGING_ENDPOINT_FROM_STDIN__"
+    "SHARE_PREVIEW_URL": "__PINNED_STAGING_ENDPOINT_FROM_STDIN__",
+    "SHARE_LINKS_IOS_APP_IDS": "37A8UMU294.mx.com.rlvo.app",
+    "SHARE_LINKS_ANDROID_PACKAGE": "mx.com.rlvo.app",
+    "SHARE_LINKS_ANDROID_SHA256": "7B:54:EB:A2:2F:B4:0F:96:F8:77:21:50:40:8E:D8:52:1C:29:61:4D:E7:B3:E5:42:3E:BF:69:C5:92:66:63:8C",
+    "SHARE_OG_ENABLED": "false"
   }
 }

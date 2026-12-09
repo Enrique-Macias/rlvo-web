@@ -9,7 +9,7 @@ const lock=JSON.parse(readFileSync('package-lock.json','utf8'));
 const verify=readFileSync('scripts/ci/verify-web.mjs','utf8');
 const steps=[...verify.matchAll(/^\s*(?:await\s+)?(run\(\[[^\]]*\]\)|checkHttp\(\)|verifyDraftPolicy\(old)/gm)].map(m=>m[1]);
 const WORKER_CHAIN=['node scripts/share-links/prepare-staging-assets.mjs','npm run check:worker','npm run test:share-links',
- 'node scripts/share-links/test-og-negative.mjs','node scripts/share-links/test-og-staging-negative.mjs'];
+ 'node scripts/share-links/test-og-negative.mjs','node scripts/share-links/test-og-staging-negative.mjs','node scripts/share-links/test-associations-negative.mjs'];
 
 test('CI ejecuta el Worker tras el build de producción y antes de la verificación final',()=>{
  const build=steps.lastIndexOf("run(['run', 'build'])"),worker=steps.indexOf("run(['run', 'ci:worker'])");
@@ -25,6 +25,7 @@ test('ci:worker encadena typecheck, suites Share Links/OG y controles negativos 
  assert.equal(pkg.scripts['ci:share-links'],'npm run ci:web');assert.equal(pkg.scripts['ci:web'],'node scripts/ci/verify-web.mjs');
  const suites=readdirSync('tests/share-links').filter(f=>f.endsWith('.test.mjs'));
  for(const required of ['core','runtime','audit','og-core','og-runtime','og-contract','og-bundle','og-staging','og-staging-tools',
+  'associations','associations-runtime','associations-http-verifier','associations-deploy',
   'staging-config','staging-runtime','staging-assets','staging-private-target','config-integrity','public-material'])
   assert(suites.includes(required+'.test.mjs'),required);
 });
