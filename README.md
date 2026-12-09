@@ -124,3 +124,8 @@ Privacidad, términos y eliminación de cuenta siguen siendo borradores visibles
 con `[[POR CONFIRMAR]]`, `noindex` y exclusión del sitemap. No publicar hasta
 completar la revisión legal. Consulta `docs/DEPLOYMENT.md` para el alcance de
 infraestructura y autorizaciones necesarias.
+
+## Share Links — asociaciones STAGING (Fase D)
+
+Implementación local, pruebas y procedimiento de despliegue/Access pendiente de autorización:
+[informe único de Fase D](docs/SHARE_LINKS_FASE_D.md).
