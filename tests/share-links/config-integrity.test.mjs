@@ -81,7 +81,8 @@ test('6E config: STAGING apagado, origen fijo y sin endpoints versionados',()=>{
  assert.equal(og.vars.SHARE_OG_ENABLED,'false');assert.equal(og.vars.SHARE_OG_SOURCE_URL,'');
  const tpl=configs['wrangler.share-links.staging.private.template.jsonc'];
  assert.equal(tpl.vars.SHARE_PREVIEW_URL,'__PINNED_STAGING_ENDPOINT_FROM_STDIN__');assert.equal(tpl.vars.SHARE_LINKS_PUBLIC_ORIGIN,STAGING_ORIGIN);
- assert.equal(Object.keys(tpl.vars).some(k=>k.startsWith('SHARE_OG')),false,'la plantilla V1 no habilita OG');
+ assert.equal(tpl.vars.SHARE_OG_ENABLED,'false','la plantilla V1 mantiene OG apagado');
+ assert.deepEqual(Object.keys(tpl.vars).filter(k=>k.startsWith('SHARE_OG')),['SHARE_OG_ENABLED']);
 });
 test('6E config: entrada local OG apagada y solo loopback',()=>{
  const c=configs['wrangler.share-links.og.local.jsonc'];

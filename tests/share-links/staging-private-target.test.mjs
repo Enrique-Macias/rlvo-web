@@ -18,7 +18,10 @@ const env = {};
 const valid = () => {
  const c = structuredClone(CLOSED); c.workers_dev = true; c.main = '../../worker/staging.ts';
  c.assets.directory = '../share-links-staging-assets'; c.vars.SHARE_LINKS_ENABLED = 'true';
- c.vars.SHARE_PREVIEW_URL = endpoint; return c;
+ c.vars.SHARE_PREVIEW_URL = endpoint;
+ const tpl = JSON.parse(readFileSync(TEMPLATE_PATH, 'utf8'));
+ for (const key of ['SHARE_LINKS_IOS_APP_IDS','SHARE_LINKS_ANDROID_PACKAGE','SHARE_LINKS_ANDROID_SHA256','SHARE_OG_ENABLED']) c.vars[key] = tpl.vars[key];
+ return c;
 };
 const temp = async fn => {
  mkdirSync('.wrangler', {recursive:true}); const root = mkdtempSync(resolve('.wrangler/s1-private-test-'));
@@ -48,6 +51,11 @@ for(const [name,mutate] of [
  ['production name',c=>c.name='rlvo-public-web'],['other name',c=>c.name='synthetic-worker'],
  ['local entry',c=>c.main='../../worker/index.ts'],['alternate entry',c=>c.main='../../worker/handler.ts'],
  ['runtime date',c=>c.compatibility_date='2026-01-01'],['runtime flags',c=>c.compatibility_flags=['nodejs_compat']],
+ ['iOS identity',c=>c.vars.SHARE_LINKS_IOS_APP_IDS='AAAAAAAAAA.com.example.app'],
+ ['Android package',c=>c.vars.SHARE_LINKS_ANDROID_PACKAGE='com.example.app'],
+ ['Android fingerprint',c=>c.vars.SHARE_LINKS_ANDROID_SHA256='AA:'.repeat(31)+'AA'],
+ ['missing identity',c=>delete c.vars.SHARE_LINKS_IOS_APP_IDS],
+ ['OG enabled',c=>c.vars.SHARE_OG_ENABLED='true'],['missing OG off',c=>delete c.vars.SHARE_OG_ENABLED],
  ['disabled',c=>c.vars.SHARE_LINKS_ENABLED='false'],['boolean enable',c=>c.vars.SHARE_LINKS_ENABLED=true],
  ['ambiguous enable',c=>c.vars.SHARE_LINKS_ENABLED=' true'],['unknown env',c=>c.vars.SHARE_LINKS_ENV='prod'],
  ['local env',c=>c.vars.SHARE_LINKS_ENV='local'],['production origin',c=>c.vars.SHARE_LINKS_PUBLIC_ORIGIN='https://www.rlvo.com.mx'],
@@ -81,7 +89,7 @@ for(const path of ['wrangler.jsonc','wrangler.share-links.jsonc','wrangler.share
  test('S1: reject path '+path,async()=>assert.rejects(controls.validate(valid(),{configPath:path,targetEnv:env})));
 for(const arg of ['--name','--env','--config','--var','--route','--keep-vars','--account-id'])
  test('S1: reject argument '+arg,async()=>assert.rejects(controls.validate(valid(),{args:[arg],targetEnv:env})));
-for(const key of ['CLOUDFLARE_ACCOUNT_ID','CF_ACCOUNT_ID','CLOUDFLARE_API_TOKEN','CLOUDFLARE_ENV','WRANGLER_ENV','WRANGLER_CONFIG','WRANGLER_CONFIG_PATH','WRANGLER_NAME','WRANGLER_CWD','WRANGLER_BUILD_PLATFORM','WRANGLER_LOG','SHARE_LINKS_ENABLED','SHARE_PREVIEW_URL','SHARE_PREVIEW_KEY_CURRENT'])
+for(const key of ['CLOUDFLARE_ACCOUNT_ID','CF_ACCOUNT_ID','CLOUDFLARE_API_TOKEN','CLOUDFLARE_ENV','WRANGLER_ENV','WRANGLER_CONFIG','WRANGLER_CONFIG_PATH','WRANGLER_NAME','WRANGLER_CWD','WRANGLER_BUILD_PLATFORM','WRANGLER_LOG','SHARE_LINKS_ENABLED','SHARE_PREVIEW_URL','SHARE_PREVIEW_KEY_CURRENT','SHARE_LINKS_IOS_APP_IDS','SHARE_LINKS_ANDROID_SHA256','SHARE_OG_ENABLED','SHARE_OG_SOURCE_URL'])
  test('S1: reject selector '+key,async()=>assert.rejects(controls.validate(valid(),{targetEnv:{[key]:'synthetic'}})));
 test('S1: telemetry opt-outs are harmless; other telemetry values are rejected',()=>{
  rejectPrivateOverrides([],{WRANGLER_SEND_METRICS:'false',WRANGLER_SEND_ERROR_REPORTS:'false'});

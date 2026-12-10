@@ -58,6 +58,10 @@ const template = () => {
   c.workers_dev = true;
   c.vars.SHARE_LINKS_ENABLED = 'true';
   c.vars.SHARE_PREVIEW_URL = ENDPOINT_PLACEHOLDER;
+  c.vars.SHARE_LINKS_IOS_APP_IDS = '37A8UMU294.mx.com.rlvo.app';
+  c.vars.SHARE_LINKS_ANDROID_PACKAGE = 'mx.com.rlvo.app';
+  c.vars.SHARE_LINKS_ANDROID_SHA256 = '7B:54:EB:A2:2F:B4:0F:96:F8:77:21:50:40:8E:D8:52:1C:29:61:4D:E7:B3:E5:42:3E:BF:69:C5:92:66:63:8C';
+  c.vars.SHARE_OG_ENABLED = 'false';
   return c;
 };
 export function validatePrivateTemplate(value) {
@@ -66,7 +70,7 @@ export function validatePrivateTemplate(value) {
 export function rejectPrivateOverrides(args, targetEnv) {
   assert.equal(args.length, 0, 'No se admiten argumentos ni overrides');
   for (const key of Object.keys(targetEnv)) {
-    if (/^(?:CF_|CLOUDFLARE_|WRANGLER_|SHARE_LINKS_|SHARE_PREVIEW_)/.test(key)) {
+    if (/^(?:CF_|CLOUDFLARE_|WRANGLER_|SHARE_LINKS_|SHARE_PREVIEW_|SHARE_OG_)/.test(key)) {
       const harmless = key === 'WRANGLER_SEND_METRICS' && targetEnv[key] === 'false' ||
         key === 'WRANGLER_SEND_ERROR_REPORTS' && targetEnv[key] === 'false';
       assert(harmless, 'Environment puede cambiar destino, credenciales o garantías');
@@ -94,6 +98,10 @@ function jsonFile(root, path) {
   assert.equal(text, JSON.stringify(value, null, 2) + '\n', 'JSON no canónico');
   return value;
 }
+export function assertApprovedStagingAssets(root) {
+  regular(root, '.wrangler/share-links-staging-assets', true);
+  assert.deepEqual(auditStagingAssets(resolve(root, CLOSED.assets.directory)), APPROVED_ASSETS, 'Assets distintos de W2-F1');
+}
 function localPreflight(root, args, targetEnv) {
   rejectPrivateOverrides(args, targetEnv);
   for (const dir of [root, join(root, dirname(CONFIG_PATH))]) {
@@ -106,8 +114,7 @@ function localPreflight(root, args, targetEnv) {
   assert(!present(join(root, '.wrangler/deploy/config.json')), 'Redirección de configuración Wrangler no permitida');
   validatePrivateTemplate(jsonFile(root, TEMPLATE_PATH));
   regular(root, CLOSED.main);
-  regular(root, '.wrangler/share-links-staging-assets', true);
-  assert.deepEqual(auditStagingAssets(resolve(root, CLOSED.assets.directory)), APPROVED_ASSETS, 'Assets distintos de W2-F1');
+  assertApprovedStagingAssets(root);
 }
 /** Pure test seam, like W2's endpoint policy factory. CLI always uses the compiled pin.
  * This module has no deploy command, hosted credentials, Access assertions or network IO.

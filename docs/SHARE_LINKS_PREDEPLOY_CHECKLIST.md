@@ -14,7 +14,7 @@ Comprobada por `tests/share-links/config-integrity.test.mjs` en cada CI:
 | `wrangler.share-links.og.local.jsonc` | `rlvo-og-local-only` | `worker/og-local.ts` | `false` | `false`, Images `remote:false` | `false` | Solo local; no desplegar |
 | `wrangler.share-links.staging.jsonc` | `rlvo-share-links-staging` | `worker/staging.ts` | `false` | sin variables | `false` | Base cerrada STAGING |
 | `wrangler.share-links.og.staging.jsonc` | `rlvo-share-links-staging` | `worker/og-staging.ts` | `false` | `false`, endpoints vacíos | `false` | Base de sesión OG |
-| `wrangler.share-links.staging.private.template.jsonc` | `rlvo-share-links-staging` | `worker/staging.ts` | `true` | sin variables | `true` | Plantilla; se materializa fuera de Git |
+| `wrangler.share-links.staging.private.template.jsonc` | `rlvo-share-links-staging` | `worker/staging.ts` | `true` | `false`, identidades Fase D | `true` | Plantilla; se materializa fuera de Git |
 
 Ningún archivo versionado contiene cuenta, rutas, dominios, endpoints Supabase ni secretos.
 `worker/og-staging-fixtures.json` está vacío. No existe política OG para PROD.
@@ -98,3 +98,11 @@ Marcar cada punto con evidencia sanitizada. Ante cualquier discrepancia: **deten
 - [ ] Artefactos privados de sesión eliminados (`.wrangler/og-staging-session`, configuración
       privada materializada); evidencia sanitizada conservada fuera de Git.
 - [ ] Estado remoto final documentado como **verificado** con fecha, o como no verificado.
+
+## D. Asociaciones STAGING — Fase D
+
+Para esta operación, el [informe único de Fase D](SHARE_LINKS_FASE_D.md) detalla
+configuración derivada del inventario, preservación de bindings/flags, dos excepciones
+Access y la matriz posterior. Su excepción pública alcanza solo los dos archivos de
+asociación; las comprobaciones del apartado C.4 siguen aplicando al resto del host.
+Nada de este documento autoriza despliegue ni modificación de Access.
